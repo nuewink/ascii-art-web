@@ -21,6 +21,8 @@ func main() {
 
 	mux.HandleFunc("/", handlers.HandleHome)
 	mux.HandleFunc("/ascii-art", handlers.HandleAsciiArt)
+	mux.HandleFunc("/export", handlers.HandleExport)
+
 
 	fmt.Println("Starting server on :8080")
 	srv := &http.Server{

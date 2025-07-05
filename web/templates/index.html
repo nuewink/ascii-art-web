@@ -52,9 +52,13 @@
       </form>
 
       {{if .Result}}
-      <div id="ascii-output">{{.Result}}</div>
+      <div id="ascii-output"><pre>{{.Result}}</pre></div>
+
+      <form action="/export" method="post">
+      <textarea name="ascii" style="display:none;">{{.Result}}</textarea>
+      <button type="submit" style="margin-top: 20px;"> Download as .txt</button>
+      </form>
       {{end}}
-    </div>
 
     <script>
       const toggle = document.getElementById("theme-toggle");

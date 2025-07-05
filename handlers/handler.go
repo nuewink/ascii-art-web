@@ -73,6 +73,37 @@ func HandleAsciiArt(w http.ResponseWriter, r *http.Request) {
 		log.Println(err)
 	}
 }
+func HandleExport(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		handleMethodNotAllowed(w, r)
+		return
+	}
+
+	err := r.ParseForm()
+	if err != nil {
+		handleBadRequest(w, "Malformed export request")
+		return
+	}
+
+	asciiArt := r.FormValue("ascii")
+	if asciiArt == "" {
+		handleBadRequest(w, "No ASCII art to export")
+		return
+	}
+
+	fileContent := []byte(asciiArt)
+
+	w.Header().Set("Content-Type", "text/plain")
+	w.Header().Set("Content-Disposition", "attachment; filename=ascii-art.txt")
+	w.Header().Set("Content-Length", fmt.Sprintf("%d", len(fileContent)))
+
+	_, err = w.Write(fileContent)
+	if err != nil {
+		log.Println("Failed to write file to response:", err)
+		handleInternalError(w)
+	}
+}
+
 
 func HandleError(w http.ResponseWriter, code int, msg string) {
 	w.WriteHeader(code)
