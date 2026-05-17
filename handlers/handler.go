@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"text/template"
 
 	"ascii-art-web/art"
@@ -60,14 +61,24 @@ func HandleAsciiArt(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	hostname, err := os.Hostname()
+
+	fmt.Printf("The hostname is: %#v\n", hostname)
+
+	if err != nil {
+		log.Println(err)
+	}
+
 	err = mainPageTemplate.Execute(w, struct {
 		Result         string
 		SelectedBanner string
 		OldInput       string
+		Hostname       string
 	}{
 		Result:         result,
 		SelectedBanner: banner,
 		OldInput:       text,
+		Hostname:       hostname,
 	})
 	if err != nil {
 		log.Println(err)
@@ -104,7 +115,6 @@ func HandleExport(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-
 func HandleError(w http.ResponseWriter, code int, msg string) {
 	w.WriteHeader(code)
 	err := errorPageTemplate.Execute(w, struct {
@@ -119,14 +129,20 @@ func HandleError(w http.ResponseWriter, code int, msg string) {
 }
 
 func loadAsciiArtForm(w http.ResponseWriter) {
+	hostname, err := os.Hostname()
+	if err != nil {
+		log.Println(err)
+	}
 	mainPageTemplate.Execute(w, struct {
 		OldInput       string
 		SelectedBanner string
 		Result         string
+		Hostname       string
 	}{
 		"",
 		"standard",
 		"",
+		hostname,
 	})
 }
 
